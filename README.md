@@ -6,7 +6,7 @@
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/🌐_Canlı_Demo-GitHub_Pages-1f6feb?style=for-the-badge)](https://eren-oztk.github.io/vps-scanner)
+[![Live Demo](https://img.shields.io/badge/🌐_Canlı_Demo-GitHub_Pages-1f6feb?style=for-the-badge)](https://eren-oztk.github.io/vps-scanner/)
 [![Language](https://img.shields.io/badge/Bash-100%25-4EAA25?style=for-the-badge&logo=gnubash)](https://github.com/Eren-Oztk/vps-scanner)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%2F%20VPS-orange?style=for-the-badge)](https://github.com/Eren-Oztk/vps-scanner)
 

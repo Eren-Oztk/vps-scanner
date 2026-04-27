@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPS & Docker Scanner</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080c10;
+      --surface: #0d1117;
+      --border: #21262d;
+      --accent: #4EAA25;
+      --accent2: #58a6ff;
+      --warn: #d29922;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --mono: 'JetBrains Mono', 'Fira Mono', 'Consolas', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ---- HERO ---- */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 60px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(78,170,37,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-icon { font-size: 3.5rem; display: block; margin-bottom: 16px; }
+
+    .hero h1 {
+      font-family: var(--mono);
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      margin-top: 16px;
+      color: var(--muted);
+      max-width: 600px;
+      margin-inline: auto;
+      font-size: 1.05rem;
+    }
+
+    .badges { margin-top: 28px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .badge.green { border-color: var(--accent); color: var(--accent); }
+    .badge.blue { border-color: var(--accent2); color: var(--accent2); }
+    .badge.yellow { border-color: var(--warn); color: var(--warn); }
+
+    /* ---- WARNING ---- */
+    .warning {
+      max-width: 760px;
+      margin: 32px auto;
+      padding: 14px 20px;
+      border: 1px solid var(--warn);
+      border-radius: 8px;
+      background: rgba(210,153,34,.07);
+      color: var(--warn);
+      font-size: 0.9rem;
+    }
+    .warning strong { font-family: var(--mono); }
+
+    /* ---- CONTENT ---- */
+    .container { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    section { margin-bottom: 60px; }
+
+    h2 {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      color: var(--accent2);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 24px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ---- FEATURES ---- */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: border-color .2s;
+    }
+    .feature:hover { border-color: var(--accent); }
+    .feature .icon { font-size: 1.4rem; margin-bottom: 10px; }
+    .feature h3 { font-size: 0.95rem; color: #fff; margin-bottom: 6px; }
+    .feature p { font-size: 0.85rem; color: var(--muted); }
+
+    /* ---- CODE BLOCKS ---- */
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    .prompt { color: var(--accent); user-select: none; }
+    .cmd { color: #fff; }
+    .comment { color: var(--muted); }
+
+    /* ---- REPORT PREVIEW ---- */
+    .report-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .report-preview .rp-line { font-family: var(--mono); font-size: 0.82rem; line-height: 1.8; }
+    .rp-head { color: var(--accent2); }
+    .rp-warn { color: var(--warn); }
+    .rp-mask { color: #f85149; }
+    .rp-ok { color: var(--accent); }
+    .rp-muted { color: var(--muted); }
+
+    /* ---- OPTIONS TABLE ---- */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    td:first-child { font-family: var(--mono); color: var(--accent2); }
+
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-icon">🔍</span>
+    <h1><span>VPS</span> &amp; Docker Scanner</h1>
+    <p>Sunucunuzun, Docker container'larınızın ve projelerinizin anlık röntgeni — şifreleri maskeleyerek güvenli Markdown raporu.</p>
+    <div class="badges">
+      <span class="badge green">Bash</span>
+      <span class="badge blue">Docker</span>
+      <span class="badge yellow">v1.0.0</span>
+    </div>
+  </div>
+
+  <!-- WARNING -->
+  <div class="warning" style="max-width:760px;margin:28px auto;padding:14px 20px;text-align:center;">
+    <strong>⚠ Uyarı:</strong> Bu araç yalnızca eğitim ve araştırma amaçlıdır.
+    Yalnızca kendi sunucularınızda kullanın. İzinsiz kullanım yasalara aykırıdır.
+  </div>
+
+  <div class="container">
+
+    <!-- FEATURES -->
+    <section>
+      <h2>Özellikler</h2>
+      <div class="features">
+        <div class="feature">
+          <div class="icon">📊</div>
+          <h3>Sistem Kaynakları</h3>
+          <p>RAM, disk kullanımı ve uptime verilerini tek bakışta gösterir.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🐳</div>
+          <h3>Docker Taraması</h3>
+          <p>Aktif ve durmuş tüm container'ları, portları ve ağ durumlarını çıkarır.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🚨</div>
+          <h3>Sağlık Kontrolü</h3>
+          <p>Exited container'ları tespit edip raporun başında uyarı verir.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🔒</div>
+          <h3>Otomatik Maskeleme</h3>
+          <p>API key, şifre ve token değerlerini <code>***MASKED***</code> ile gizler.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">📁</div>
+          <h3>Proje Tespiti</h3>
+          <p><code>docker-compose.yml</code>, <code>Dockerfile</code> ve <code>.env</code> dosyalarını bulur.</p>
+        </div>
+        <div class="feature">
+          <div class="icon">⚡</div>
+          <h3>Sıfır Bağımlılık</h3>
+          <p>Ekstra paket gerekmez. Standart Linux araçları ve Docker yeterli.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section>
+      <h2>Kurulum</h2>
+      <pre><span class="comment"># Betiği indirin</span>
+<span class="prompt">$ </span><span class="cmd">wget https://raw.githubusercontent.com/Eren-Oztk/vps-scanner/main/vps-scanner.sh</span>
+
+<span class="comment"># Çalıştırma izni verin</span>
+<span class="prompt">$ </span><span class="cmd">chmod +x vps-scanner.sh</span>
+
+<span class="comment"># Raporu oluşturun</span>
+<span class="prompt">$ </span><span class="cmd">./vps-scanner.sh</span></pre>
+    </section>
+
+    <!-- USAGE -->
+    <section>
+      <h2>Kullanım Seçenekleri</h2>
+      <table>
+        <thead><tr><th>Parametre</th><th>Açıklama</th></tr></thead>
+        <tbody>
+          <tr><td>(yok)</td><td>Tam rapor oluşturur</td></tr>
+          <tr><td>--hide-env</td><td>.env dosyalarını rapora dahil etmez</td></tr>
+          <tr><td>--docker-only</td><td>Yalnızca Docker ve sistem bilgisi toplar</td></tr>
+          <tr><td>--help</td><td>Yardım menüsünü gösterir</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PREVIEW -->
+    <section>
+      <h2>Örnek Rapor Çıktısı</h2>
+      <div class="report-preview">
+        <div class="rp-line rp-head"># 📊 VPS ENVANTER VE SAĞLIK RAPORU</div>
+        <div class="rp-line rp-muted">**Tarih:** 2026-04-28 14:32:01</div>
+        <div class="rp-line rp-muted">**Hostname:** my-vps</div>
+        <br>
+        <div class="rp-line rp-warn">⚠️ **[DİKKAT] DURMUŞ CONTAINER'LAR:**</div>
+        <div class="rp-line rp-muted">old-worker</div>
+        <br>
+        <div class="rp-line rp-head">## 3. Aktif Docker Container Listesi</div>
+        <div class="rp-line rp-muted">nginx-proxy   Up 3 days   0.0.0.0:80->80/tcp</div>
+        <div class="rp-line rp-muted">app-backend   Up 5 hours  0.0.0.0:3000->3000/tcp</div>
+        <br>
+        <div class="rp-line rp-head">## 8. Çevre Değişkenleri - MASKELİ</div>
+        <div class="rp-line rp-muted">DB_HOST=localhost</div>
+        <div class="rp-line rp-mask">TOKEN=***MASKED***</div>
+        <div class="rp-line rp-mask">API_KEY=***MASKED***</div>
+        <br>
+        <div class="rp-line rp-ok">✅ Rapor başarıyla oluşturuldu: ~/vps_inventory.md</div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    Built by <a href="https://github.com/Eren-Oztk" target="_blank">Eren-Oztk</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/Eren-Oztk/vps-scanner" target="_blank">GitHub</a>
+  </footer>
+
+</body>
+</html>

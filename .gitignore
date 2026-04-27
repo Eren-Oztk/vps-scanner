@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.local
+secrets.h
+credentials.h
+config.local.*
+*.key
+*.pem
+
+# Report output (generated at runtime)
+vps_inventory.md
+*.md.bak
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
